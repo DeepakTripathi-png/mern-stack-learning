@@ -34,6 +34,7 @@ const { createFile,fetchFiles,deleteFile, downloadFile } = require('./controller
 const { fetchDashboard } = require('./controller/dashboard.controller')
 const { verifyToken } = require('./controller/token.controller')
 const { shareFile } = require('./controller/share.controller')
+const { Authrization } = require('./middlware/auth.middleware')
 const app = express()
 app.listen(process.env.PORT||8080)
 
@@ -91,13 +92,13 @@ app.get('/files',(req,res)=>{
 //APIs Endpoint
 app.post('/api/signup',signup)
 app.post('/api/login',login)
-app.post('/api/file',upload.single('file'),createFile)
-app.get('/api/file',fetchFiles)
-app.delete('/api/file/:id',deleteFile)
-app.get('/api/file/download/:id',downloadFile)
-app.get("/api/dashboard",fetchDashboard)
+app.post('/api/file',Authrization,upload.single('file'),createFile)
+app.get('/api/file',Authrization,fetchFiles)
+app.delete('/api/file/:id',Authrization,deleteFile)
+app.get('/api/file/download/:id',Authrization,downloadFile)
+app.get("/api/dashboard",Authrization,fetchDashboard)
 app.post('/api/token/verify',verifyToken)
-app.post('/api/share',shareFile)
+app.post('/api/share',Authrization,shareFile)
 
 
 //Not found end point

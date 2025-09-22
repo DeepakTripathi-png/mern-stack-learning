@@ -20,7 +20,7 @@ const createFile= async(req,res)=>{
         path : (file.destination+file.filename),
         filename : filename,
         type : getType(file.mimetype),
-        size : file.size
+        size : file.size,
      }
      const newFile = await FileModel.create(payload)
      res.status(200).json(newFile)

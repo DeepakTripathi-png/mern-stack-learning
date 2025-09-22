@@ -1,8 +1,19 @@
+
+
 axios.defaults.baseURL = SERVER
 
 const toast = new Notyf({
             position : {x:'center',y:'top'}
         })
+
+const getToken=()=>{
+   const options = {
+      headers:{
+         Authrization : `Bearer ${localStorage.getItem("authToken")}`
+      }
+   }
+   return options
+}        
 
 window.onload=()=>{
      fetchFile()
@@ -12,6 +23,8 @@ const logout=()=>{
     localStorage.clear()
     location.href = "/login"
 }
+
+
 
 
 const toggleDrawer=()=>{
@@ -46,7 +59,8 @@ const uploadFile=async (e)=>{
             progress.style.width = percentValue+"%"
             progress.innerHTML = percentValue+"%"
 
-           }   
+           },  
+           ...getToken()
         }
         uploadbtn.style.disable= true
         const {data} = await  axios.post('api/file',formdata,options)
@@ -72,7 +86,8 @@ const getSize=(size)=>{
 
 const fetchFile= async ()=>{
     try{
-     const {data} =await axios.get('api/file')
+    
+     const {data} =await axios.get('api/file',getToken())
      const table = document.getElementById('files-table')
       table.innerHTML=''
      for(let file of data){
@@ -110,7 +125,7 @@ const deleteFile= async (id,button)=>{
     try{
        button.innerHTML = '<i class="fa fa-spinner fa-spin"></i>'
        button.disabled = true
-       await axios.delete(`api/file/${id}`)
+       await axios.delete(`api/file/${id}`,getToken())
        toast.success("File Deleted successfully")
        fetchFile()
     }catch(err){
@@ -129,7 +144,8 @@ const downloadFile =async(id,filename,button)=>{
       button.innerHTML = '<i class="fa fa-spinner fa-spin"></i>'
       button.disabled = true
       const options = {
-        responseType : 'blob'
+        responseType : 'blob',
+        ...getToken()
       }
       const {data}= await axios.get(`api/file/download/${id}`,options)
       const ext = data.type.split('/').pop()
@@ -189,7 +205,7 @@ const shareFile=async(id,e)=>{
         email : email,
         fileId : fileId
      }
-      await axios.post('/api/share',payload)
+      await axios.post('/api/share',payload,getToken())
       toast.success("File send successfully")
      
     }catch(err){
@@ -197,6 +213,4 @@ const shareFile=async(id,e)=>{
     }finally{
      Swal.close()
     }
-    
-
 }

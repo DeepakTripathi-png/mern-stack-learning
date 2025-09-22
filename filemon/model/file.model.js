@@ -1,6 +1,11 @@
 const {Schema,model} = require("mongoose")
 
 const FileSchema = new Schema({
+    user : {
+       type : Schema.Types.ObjectId,
+       ref : "User",
+       required : true
+    },
     filename : {
         type : String,
         trim : true,
