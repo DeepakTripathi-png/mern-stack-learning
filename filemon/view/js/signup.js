@@ -1,6 +1,18 @@
+axios.defaults.baseURL = SERVER
 const toast = new Notyf({
             position : {x:'center',y:'top'}
         })
+
+ const checkSession =async()=>{
+    const session = await getSession()
+    if(session)
+    {
+      location.href = "/dashboard"
+    }
+  }      
+
+  checkSession()
+
 const signup=async(e)=>{
     try{
            e.preventDefault()
@@ -13,11 +25,11 @@ const signup=async(e)=>{
                 password : elements.password.value
             }
 
-            const {data}=  await axios.post('http://localhost:8080/signup',payload)
+            const {data}=  await axios.post('api/signup',payload)
             form.reset() 
             toast.success(data.message)
             setTimeout(()=>{
-                location.href = "index.html"
+                location.href = "/login"
             },2000)
     }catch(err){
       

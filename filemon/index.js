@@ -4,7 +4,9 @@ dotenv.config()
 const mongoose = require('mongoose')
 mongoose.connect(process.env.DB)
 
+const root = process.cwd()
 const express = require('express')
+const path = require("path")
 const {v4: uniqueId} = require("uuid")
 const cors = require("cors")
 
@@ -20,11 +22,18 @@ const storage = multer.diskStorage({
         next(null,name)
     }
 })
-const upload = multer({storage: storage})
+const upload = multer({
+     storage: storage,
+     limits: {
+          fileSize : 200 * 1000 * 1000
+     }
+})
 
 const {signup,login} = require('./controller/user.controller')
 const { createFile,fetchFiles,deleteFile, downloadFile } = require('./controller/file.controller')
 const { fetchDashboard } = require('./controller/dashboard.controller')
+const { verifyToken } = require('./controller/token.controller')
+const { shareFile } = require('./controller/share.controller')
 const app = express()
 app.listen(process.env.PORT||8080)
 
@@ -37,10 +46,61 @@ app.use(cors({
 
 
 
-app.post('/signup',signup)
-app.post('/login',login)
-app.post('/file',upload.single('file'),createFile)
-app.get('/file',fetchFiles)
-app.delete('/file/:id',deleteFile)
-app.get('/file/download/:id',downloadFile)
-app.get("/dashboard",fetchDashboard)
+//UI EndPoint
+const getpath=(file)=>{
+    return path.join(root,'view',file)
+    res.sendFile(p)
+}
+
+app.get('/signup',(req,res)=>{
+     const p = getpath("signup.html")
+     res.sendFile(p)
+}) 
+
+app.get('/login',(req,res)=>{
+     const p = getpath("index.html")
+     res.sendFile(p)
+}) 
+
+
+app.get('/',(req,res)=>{
+     const p = getpath("index.html")
+     res.sendFile(p)
+}) 
+
+
+app.get('/dashboard',(req,res)=>{
+     const p = getpath("app/dashboard.html")
+     res.sendFile(p)
+}) 
+
+app.get('/history',(req,res)=>{
+     const p = getpath("app/history.html")
+     res.sendFile(p)
+}) 
+
+app.get('/files',(req,res)=>{
+     const p = getpath("app/files.html")
+     res.sendFile(p)
+}) 
+
+
+
+
+
+//APIs Endpoint
+app.post('/api/signup',signup)
+app.post('/api/login',login)
+app.post('/api/file',upload.single('file'),createFile)
+app.get('/api/file',fetchFiles)
+app.delete('/api/file/:id',deleteFile)
+app.get('/api/file/download/:id',downloadFile)
+app.get("/api/dashboard",fetchDashboard)
+app.post('/api/token/verify',verifyToken)
+app.post('/api/share',shareFile)
+
+
+//Not found end point
+app.use((req,res)=>{
+   res.status(404).json({message:"End Point Not found"})
+})

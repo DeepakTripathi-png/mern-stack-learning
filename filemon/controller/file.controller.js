@@ -2,13 +2,24 @@ const FileModel = require("../model/file.model")
 const fs = require("fs")
 const path = require("path")
 
+const getType =(type)=>{
+  const exe = type.split("/").pop()
+  if(exe === "x-msdownload")
+     return "apllication/exe"
+
+  return type
+  
+} 
+
 const createFile= async(req,res)=>{
     try{
+    
+     const {filename} =req.body
      const file = req.file
      const payload = {
-        filename : file.filename,
         path : (file.destination+file.filename),
-        type : file.mimetype.split("/")[0],
+        filename : filename,
+        type : getType(file.mimetype),
         size : file.size
      }
      const newFile = await FileModel.create(payload)
@@ -45,12 +56,14 @@ const downloadFile=async(req,res)=>{
     try{
       const {id} =  req.params
       const file = await FileModel.findById(id)
+      console.log(file)
+      const exe = file.type.split('/').pop()
       if(!file)
         return res.status(404).json({message:"Data not found"})
 
       const root = process.cwd()
       const filePath = path.join(root,file.path)
-      res.setHeader('Content-Disposition',`attachement; filename="${file.filename}"`);
+      res.setHeader('Content-Disposition',`attachement; filename="${file.filename}.${exe}"`);
 
       res.sendFile(filePath,(err)=>{
         if(err)
